@@ -1,0 +1,108 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Project-Valine Orchestrator - Discord and GitHub webhook handler
+
+Globals:
+  Function:
+    Timeout: 300
+    MemorySize: 512
+    Runtime: python3.11
+    Environment:
+      Variables:
+        DISCORD_BOT_TOKEN: !Ref DiscordBotToken
+        GITHUB_TOKEN: !Ref GitHubToken
+        RUN_STORE_TABLE: !Ref RunStoreTable
+
+Parameters:
+  DiscordBotToken:
+    Type: String
+    Description: Discord bot token for authentication
+    NoEcho: true
+  GitHubToken:
+    Type: String
+    Description: GitHub personal access token
+    NoEcho: true
+
+Resources:
+  # DynamoDB table for storing orchestration runs
+  RunStoreTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: project-valine-runs
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: run_id
+          AttributeType: S
+        - AttributeName: created_at
+          AttributeType: N
+      KeySchema:
+        - AttributeName: run_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: created_at-index
+          KeySchema:
+            - AttributeName: created_at
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  # Lambda function for Discord slash commands
+  DiscordHandlerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: app/
+      Handler: discord_handler.lambda_handler
+      Description: Handles Discord slash commands for orchestrator
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RunStoreTable
+      Events:
+        DiscordWebhook:
+          Type: Api
+          Properties:
+            Path: /discord
+            Method: post
+
+  # Lambda function for GitHub webhooks
+  GitHubWebhookFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: app/
+      Handler: github_webhook.lambda_handler
+      Description: Handles GitHub webhook events
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RunStoreTable
+      Events:
+        GitHubWebhook:
+          Type: Api
+          Properties:
+            Path: /github
+            Method: post
+
+  # Lambda function for scheduled tasks
+  SchedulerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: app/
+      Handler: scheduler.lambda_handler
+      Description: Runs periodic orchestration tasks
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RunStoreTable
+      Events:
+        ScheduleEvent:
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
+
+Outputs:
+  DiscordWebhookUrl:
+    Description: URL for Discord webhook
+    Value: !Sub https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/discord
+  GitHubWebhookUrl:
+    Description: URL for GitHub webhook
+    Value: !Sub https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/github
+  RunStoreTableName:
+    Description: DynamoDB table for run storage
+    Value: !Ref RunStoreTable

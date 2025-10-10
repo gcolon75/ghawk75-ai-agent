@@ -64,7 +64,7 @@ orchestrator/
    ```bash
    export DISCORD_BOT_TOKEN=your_token
    export GITHUB_TOKEN=your_token
-   export RUN_STORE_TABLE=project-valine-runs
+   export RUN_TABLE_NAME=valine-orchestrator-runs-dev
    ```
 
 3. Test locally with SAM:
@@ -99,7 +99,7 @@ orchestrator/
 ### Configure GitHub Webhooks
 
 1. In your GitHub repository settings, add webhook:
-   - Payload URL: Use GitHubWebhookUrl from deployment output
+   - Payload URL: Use GitHubWebhookUrl from deployment output (`/github/webhook` endpoint)
    - Content type: `application/json`
    - Events: Pull requests, Issues, Issue comments
 
@@ -233,6 +233,7 @@ aws iam get-role-policy --role-name <lambda-role> --policy-name <policy-name>
 # Test with SAM local
 sam local start-api
 curl -X POST http://localhost:3000/discord -d @events/discord-plan.json
+curl -X POST http://localhost:3000/github/webhook -d @events/github-pr.json
 
 # Invoke specific function
 sam local invoke DiscordHandlerFunction -e events/discord-plan.json

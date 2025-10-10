@@ -13,7 +13,7 @@ Globals:
         DISCORD_PUBLIC_KEY: !Ref DiscordPublicKey
         GITHUB_TOKEN: !Ref GitHubToken
         GITHUB_WEBHOOK_SECRET: !Ref GitHubWebhookSecret
-        RUN_STORE_TABLE: !Ref RunStoreTable
+        RUN_TABLE_NAME: !Ref RunStoreTable
         LOG_LEVEL: !Ref LogLevel
         STAGE: !Ref Stage
 
@@ -57,7 +57,7 @@ Resources:
   RunStoreTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      TableName: project-valine-runs
+      TableName: !Sub valine-orchestrator-runs-${Stage}
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - AttributeName: run_id
@@ -106,7 +106,7 @@ Resources:
         GitHubWebhook:
           Type: Api
           Properties:
-            Path: /github
+            Path: /github/webhook
             Method: post
 
   # Lambda function for scheduled tasks
@@ -131,7 +131,7 @@ Outputs:
     Value: !Sub https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/discord
   GitHubWebhookUrl:
     Description: URL for GitHub webhook
-    Value: !Sub https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/github
+    Value: !Sub https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/github/webhook
   RunStoreTableName:
     Description: DynamoDB table for run storage
     Value: !Ref RunStoreTable

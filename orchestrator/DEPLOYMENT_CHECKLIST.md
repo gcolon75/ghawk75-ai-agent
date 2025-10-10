@@ -43,9 +43,9 @@ make build
 make deploy-dev
 
 # 3. Note the output URLs
-# - DiscordWebhookUrl
-# - GitHubWebhookUrl
-# - RunStoreTableName
+# - DiscordWebhookUrl (path: /discord)
+# - GitHubWebhookUrl (path: /github/webhook)
+# - RunStoreTableName (format: valine-orchestrator-runs-${Stage})
 ```
 
 ### Production Environment
@@ -85,7 +85,7 @@ make deploy-prod
 ### 3. Configure GitHub Webhooks ✓
 - [ ] Go to repository Settings → Webhooks
 - [ ] Add new webhook
-- [ ] Set Payload URL to `GitHubWebhookUrl`
+- [ ] Set Payload URL to `GitHubWebhookUrl` (must end with `/github/webhook`)
 - [ ] Set Content type to `application/json`
 - [ ] Set Secret to your `GITHUB_WEBHOOK_SECRET`
 - [ ] Select events:
@@ -208,8 +208,8 @@ aws logs filter-pattern "/aws/lambda/DiscordHandlerFunction" "ERROR"
 ### DynamoDB Access Issues
 
 ```bash
-# Check table status
-aws dynamodb describe-table --table-name project-valine-runs
+# Check table status (table name format: valine-orchestrator-runs-${Stage})
+aws dynamodb describe-table --table-name valine-orchestrator-runs-dev
 
 # Verify IAM permissions
 aws iam get-role-policy --role-name <lambda-role> --policy-name <policy>

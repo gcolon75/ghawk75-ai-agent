@@ -41,7 +41,7 @@ def test_lambda_handler_plan_command(dynamodb_table, aws_credentials):
         )
     }
 
-    with patch.dict(os.environ, {"RUN_STORE_TABLE": "test-runs"}):
+    with patch.dict(os.environ, {"RUN_TABLE_NAME": "test-runs"}):
         # Reinitialize run_store with test table
         from services.run_store import RunStore
 
@@ -61,7 +61,7 @@ def test_lambda_handler_status_command_no_run_id(dynamodb_table, aws_credentials
     """Test /status command without run_id."""
     event = {"body": json.dumps({"type": 2, "data": {"name": "status", "options": []}})}
 
-    with patch.dict(os.environ, {"RUN_STORE_TABLE": "test-runs"}):
+    with patch.dict(os.environ, {"RUN_TABLE_NAME": "test-runs"}):
         from services.run_store import RunStore
 
         discord_handler.run_store = RunStore("test-runs")

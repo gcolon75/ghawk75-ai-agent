@@ -3,8 +3,9 @@ LangGraph-based orchestration workflow for Project-Valine.
 
 Defines the state machine and workflow nodes for orchestrating AI agent tasks.
 """
+
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
@@ -14,7 +15,7 @@ logger = logging.getLogger(__name__)
 class WorkflowState:
     """
     State object passed between workflow nodes.
-    
+
     Attributes:
         run_id: Unique identifier for this orchestration run
         description: Task description provided by user
@@ -24,6 +25,7 @@ class WorkflowState:
         error: Error message if workflow failed
         metadata: Additional metadata for the run
     """
+
     run_id: str
     description: str
     plan: Optional[Dict[str, Any]] = None
@@ -36,44 +38,42 @@ class WorkflowState:
 class OrchestratorGraph:
     """
     LangGraph-based workflow orchestrator.
-    
+
     Manages the lifecycle of orchestration runs from planning through execution.
     """
-    
+
     def __init__(self, run_store):
         """
         Initialize orchestrator with run storage.
-        
+
         Args:
             run_store: RunStore instance for persistence
         """
         self.run_store = run_store
         logger.info("Initialized OrchestratorGraph")
-    
+
     def create_plan(self, description: str) -> WorkflowState:
         """
         Create initial plan from task description.
-        
+
         This is the entry point for new orchestration runs.
-        
+
         Args:
             description: User-provided task description
-            
+
         Returns:
             Initial workflow state with generated plan
         """
         logger.info(f"Creating plan for: {description}")
-        
+
         # Generate unique run ID
         run_id = self.run_store.generate_run_id()
-        
+
         # Initialize workflow state
         state = WorkflowState(
-            run_id=run_id,
-            description=description,
-            approval_status="pending"
+            run_id=run_id, description=description, approval_status="pending"
         )
-        
+
         # TODO: Integrate with LangGraph for actual planning
         # For now, create a stub plan
         state.plan = {
@@ -82,141 +82,139 @@ class OrchestratorGraph:
                 {"id": 2, "action": "generate_code", "status": "pending"},
                 {"id": 3, "action": "create_pr", "status": "pending"},
             ],
-            "estimated_duration": "5 minutes"
+            "estimated_duration": "5 minutes",
         }
-        
+
         # Persist initial state
         self.run_store.save_workflow_state(run_id, state)
-        
+
         logger.info(f"Created plan {run_id} with {len(state.plan['steps'])} steps")
         return state
-    
+
     def approve_plan(self, run_id: str) -> WorkflowState:
         """
         Approve plan and prepare for execution.
-        
+
         Args:
             run_id: Run identifier
-            
+
         Returns:
             Updated workflow state
         """
         logger.info(f"Approving plan: {run_id}")
-        
+
         # Load workflow state
         state = self.run_store.load_workflow_state(run_id)
         if not state:
             raise ValueError(f"Run {run_id} not found")
-        
+
         # Update approval status
         state.approval_status = "approved"
-        
+
         # Persist updated state
         self.run_store.save_workflow_state(run_id, state)
-        
+
         logger.info(f"Plan {run_id} approved")
         return state
-    
+
     def execute_plan(self, run_id: str) -> WorkflowState:
         """
         Execute approved plan.
-        
+
         Args:
             run_id: Run identifier
-            
+
         Returns:
             Updated workflow state with execution results
         """
         logger.info(f"Executing plan: {run_id}")
-        
+
         # Load workflow state
         state = self.run_store.load_workflow_state(run_id)
         if not state:
             raise ValueError(f"Run {run_id} not found")
-        
+
         if state.approval_status != "approved":
             raise ValueError(f"Plan {run_id} not approved")
-        
+
         # TODO: Integrate with LangGraph for actual execution
         # For now, simulate execution
         try:
             state.execution_result = {
                 "status": "completed",
                 "steps_completed": len(state.plan.get("steps", [])),
-                "output": "Execution completed successfully (stub)"
+                "output": "Execution completed successfully (stub)",
             }
-            
+
             # Update each step status
             if state.plan:
                 for step in state.plan.get("steps", []):
                     step["status"] = "completed"
-            
+
         except Exception as e:
             logger.error(f"Execution failed for {run_id}: {str(e)}")
             state.error = str(e)
-            state.execution_result = {
-                "status": "failed",
-                "error": str(e)
-            }
-        
+            state.execution_result = {"status": "failed", "error": str(e)}
+
         # Persist updated state
         self.run_store.save_workflow_state(run_id, state)
-        
+
         logger.info(f"Execution completed for {run_id}")
         return state
-    
+
     def get_status(self, run_id: str) -> Dict[str, Any]:
         """
         Get current status of a run.
-        
+
         Args:
             run_id: Run identifier
-            
+
         Returns:
             Status information dictionary
         """
         state = self.run_store.load_workflow_state(run_id)
         if not state:
             return {"error": f"Run {run_id} not found"}
-        
+
         return {
             "run_id": state.run_id,
             "description": state.description,
             "approval_status": state.approval_status,
             "plan": state.plan,
             "execution_result": state.execution_result,
-            "error": state.error
+            "error": state.error,
         }
-    
+
     def cancel_run(self, run_id: str) -> None:
         """
         Cancel an in-progress run.
-        
+
         Args:
             run_id: Run identifier
         """
         logger.info(f"Canceling run: {run_id}")
-        
+
         state = self.run_store.load_workflow_state(run_id)
         if not state:
             raise ValueError(f"Run {run_id} not found")
-        
+
         state.error = "Canceled by user"
         state.execution_result = {"status": "canceled"}
-        
+
         self.run_store.save_workflow_state(run_id, state)
         logger.info(f"Run {run_id} canceled")
 
 
 # Workflow node functions (for future LangGraph integration)
 
+
 def plan_node(state: WorkflowState) -> WorkflowState:
     """
     Planning node - analyzes description and creates execution plan.
-    
+
     Args:
         state: Current workflow state
-        
+
     Returns:
         Updated workflow state with plan
     """
@@ -228,10 +226,10 @@ def plan_node(state: WorkflowState) -> WorkflowState:
 def approval_node(state: WorkflowState) -> WorkflowState:
     """
     Approval node - waits for human approval before execution.
-    
+
     Args:
         state: Current workflow state
-        
+
     Returns:
         Updated workflow state after approval
     """
@@ -244,10 +242,10 @@ def approval_node(state: WorkflowState) -> WorkflowState:
 def execution_node(state: WorkflowState) -> WorkflowState:
     """
     Execution node - performs the actual task.
-    
+
     Args:
         state: Current workflow state
-        
+
     Returns:
         Updated workflow state with execution results
     """
@@ -259,10 +257,10 @@ def execution_node(state: WorkflowState) -> WorkflowState:
 def verification_node(state: WorkflowState) -> WorkflowState:
     """
     Verification node - checks execution results.
-    
+
     Args:
         state: Current workflow state
-        
+
     Returns:
         Updated workflow state with verification results
     """

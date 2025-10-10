@@ -126,27 +126,36 @@ class RunStore:
         # Build update expression
         update_parts = ["updated_at = :updated_at"]
         attr_values = {":updated_at": int(time.time())}
+        attr_names = {}
         
         if status:
-            update_parts.append("status = :status")
+            update_parts.append("#status = :status")
             attr_values[":status"] = status
+            attr_names["#status"] = "status"
         
         if metadata:
             update_parts.append("metadata = :metadata")
             attr_values[":metadata"] = metadata
         
         for key, value in kwargs.items():
-            update_parts.append(f"{key} = :{key}")
+            # Use attribute name placeholder for reserved keywords
+            placeholder = f"#{key}"
+            update_parts.append(f"{placeholder} = :{key}")
             attr_values[f":{key}"] = value
+            attr_names[placeholder] = key
         
         update_expr = "SET " + ", ".join(update_parts)
         
         try:
-            self.table.update_item(
-                Key={"run_id": run_id},
-                UpdateExpression=update_expr,
-                ExpressionAttributeValues=attr_values
-            )
+            update_params = {
+                "Key": {"run_id": run_id},
+                "UpdateExpression": update_expr,
+                "ExpressionAttributeValues": attr_values
+            }
+            if attr_names:
+                update_params["ExpressionAttributeNames"] = attr_names
+            
+            self.table.update_item(**update_params)
             logger.info(f"Updated run {run_id}")
             return True
         except ClientError as e:

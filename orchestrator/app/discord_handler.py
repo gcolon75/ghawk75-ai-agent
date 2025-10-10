@@ -20,6 +20,52 @@ discord_service = DiscordService(os.environ.get("DISCORD_BOT_TOKEN", ""))
 run_store = RunStore(os.environ.get("RUN_STORE_TABLE", "project-valine-runs"))
 orchestrator = OrchestratorGraph(run_store)
 
+DISCORD_PUBLIC_KEY = os.environ.get("DISCORD_PUBLIC_KEY", "")
+
+
+def verify_discord_signature(event: Dict[str, Any]) -> bool:
+    """
+    Verify Discord interaction signature using Ed25519.
+    
+    Args:
+        event: API Gateway event
+        
+    Returns:
+        True if signature is valid or no public key configured
+    """
+    if not DISCORD_PUBLIC_KEY:
+        logger.warning("No Discord public key configured - skipping signature verification")
+        return True
+    
+    try:
+        from nacl.signing import VerifyKey
+        from nacl.exceptions import BadSignatureError
+        
+        headers = event.get("headers", {})
+        signature = headers.get("x-signature-ed25519", "")
+        timestamp = headers.get("x-signature-timestamp", "")
+        body = event.get("body", "")
+        
+        if not signature or not timestamp:
+            logger.error("Missing Discord signature headers")
+            return False
+        
+        verify_key = VerifyKey(bytes.fromhex(DISCORD_PUBLIC_KEY))
+        message = timestamp + body
+        
+        verify_key.verify(message.encode(), bytes.fromhex(signature))
+        return True
+        
+    except BadSignatureError:
+        logger.error("Invalid Discord signature")
+        return False
+    except ImportError:
+        logger.warning("PyNaCl not installed - skipping signature verification")
+        return True
+    except Exception as e:
+        logger.error(f"Error verifying Discord signature: {str(e)}")
+        return False
+
 
 def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     """
@@ -34,6 +80,15 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     """
     try:
         logger.info(f"Received Discord interaction: {json.dumps(event)}")
+        
+        # Verify Discord signature if public key is configured
+        if DISCORD_PUBLIC_KEY:
+            if not verify_discord_signature(event):
+                logger.warning("Invalid Discord signature")
+                return {
+                    "statusCode": 401,
+                    "body": json.dumps({"error": "Invalid signature"})
+                }
         
         # Parse Discord interaction from body
         body = json.loads(event.get("body", "{}"))

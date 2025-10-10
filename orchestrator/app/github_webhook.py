@@ -4,19 +4,20 @@ GitHub webhook handler for Project-Valine Orchestrator.
 Processes GitHub webhook events such as PR creation, comments, and status changes.
 """
 
-import json
-import os
-import logging
-import hmac
 import hashlib
-from typing import Any, Dict
+import hmac
+import json
+import logging
+import os
+from typing import Any
 
+from orchestrator.graph import OrchestratorGraph
 from services.github import GitHubService
 from services.run_store import RunStore
-from orchestrator.graph import OrchestratorGraph
 
 logger = logging.getLogger()
-logger.setLevel(logging.INFO)
+log_level = os.environ.get("LOG_LEVEL", "INFO")
+logger.setLevel(getattr(logging, log_level, logging.INFO))
 
 # Initialize services
 github_service = GitHubService(os.environ.get("GITHUB_TOKEN", ""))
@@ -26,7 +27,7 @@ orchestrator = OrchestratorGraph(run_store)
 WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "")
 
 
-def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
+def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     """
     AWS Lambda handler for GitHub webhook events.
 
@@ -76,7 +77,7 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
         }
 
 
-def verify_signature(event: Dict[str, Any]) -> bool:
+def verify_signature(event: dict[str, Any]) -> bool:
     """
     Verify GitHub webhook signature.
 
@@ -103,7 +104,7 @@ def verify_signature(event: Dict[str, Any]) -> bool:
     return hmac.compare_digest(signature, expected_signature)
 
 
-def handle_pull_request(payload: Dict[str, Any]) -> None:
+def handle_pull_request(payload: dict[str, Any]) -> None:
     """
     Handle pull request events.
 
@@ -132,7 +133,7 @@ def handle_pull_request(payload: Dict[str, Any]) -> None:
             # TODO: Update run status to completed
 
 
-def handle_issue_comment(payload: Dict[str, Any]) -> None:
+def handle_issue_comment(payload: dict[str, Any]) -> None:
     """
     Handle issue comment events.
 
@@ -155,7 +156,7 @@ def handle_issue_comment(payload: Dict[str, Any]) -> None:
             # TODO: Parse and execute orchestrator commands from comments
 
 
-def handle_push(payload: Dict[str, Any]) -> None:
+def handle_push(payload: dict[str, Any]) -> None:
     """
     Handle push events.
 

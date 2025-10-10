@@ -5,16 +5,17 @@ Processes Discord interactions for /plan, /approve, /status, and /ship commands.
 """
 
 import json
-import os
 import logging
-from typing import Any, Dict
+import os
+from typing import Any
 
+from orchestrator.graph import OrchestratorGraph
 from services.discord import DiscordService
 from services.run_store import RunStore
-from orchestrator.graph import OrchestratorGraph
 
 logger = logging.getLogger()
-logger.setLevel(logging.INFO)
+log_level = os.environ.get("LOG_LEVEL", "INFO")
+logger.setLevel(getattr(logging, log_level, logging.INFO))
 
 # Initialize services
 discord_service = DiscordService(os.environ.get("DISCORD_BOT_TOKEN", ""))
@@ -24,7 +25,7 @@ orchestrator = OrchestratorGraph(run_store)
 DISCORD_PUBLIC_KEY = os.environ.get("DISCORD_PUBLIC_KEY", "")
 
 
-def verify_discord_signature(event: Dict[str, Any]) -> bool:
+def verify_discord_signature(event: dict[str, Any]) -> bool:
     """
     Verify Discord interaction signature using Ed25519.
 
@@ -41,8 +42,8 @@ def verify_discord_signature(event: Dict[str, Any]) -> bool:
         return True
 
     try:
-        from nacl.signing import VerifyKey
         from nacl.exceptions import BadSignatureError
+        from nacl.signing import VerifyKey
 
         headers = event.get("headers", {})
         signature = headers.get("x-signature-ed25519", "")
@@ -70,7 +71,7 @@ def verify_discord_signature(event: Dict[str, Any]) -> bool:
         return False
 
 
-def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
+def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     """
     AWS Lambda handler for Discord webhook interactions.
 
@@ -138,7 +139,7 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
         }
 
 
-def handle_plan_command(options: Dict[str, Any]) -> Dict[str, Any]:
+def handle_plan_command(options: dict[str, Any]) -> dict[str, Any]:
     """Handle /plan command - create new orchestration plan."""
     description = options.get("description", "")
 
@@ -159,7 +160,7 @@ def handle_plan_command(options: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def handle_approve_command(options: Dict[str, Any]) -> Dict[str, Any]:
+def handle_approve_command(options: dict[str, Any]) -> dict[str, Any]:
     """Handle /approve command - approve and execute a plan."""
     run_id = options.get("run_id", "")
 
@@ -184,7 +185,7 @@ def handle_approve_command(options: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def handle_status_command(options: Dict[str, Any]) -> Dict[str, Any]:
+def handle_status_command(options: dict[str, Any]) -> dict[str, Any]:
     """Handle /status command - check run status."""
     run_id = options.get("run_id")
 
@@ -219,7 +220,7 @@ def handle_status_command(options: Dict[str, Any]) -> Dict[str, Any]:
         return {"type": 4, "data": {"content": f"📊 Active runs:\n\n{run_list}"}}
 
 
-def handle_ship_command(options: Dict[str, Any]) -> Dict[str, Any]:
+def handle_ship_command(options: dict[str, Any]) -> dict[str, Any]:
     """Handle /ship command - deploy/ship completed work."""
     run_id = options.get("run_id", "")
 

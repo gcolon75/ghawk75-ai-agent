@@ -5,8 +5,8 @@ Defines the state machine and workflow nodes for orchestrating AI agent tasks.
 """
 
 import logging
-from typing import Any, Dict, Optional
 from dataclasses import dataclass, field
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -28,11 +28,11 @@ class WorkflowState:
 
     run_id: str
     description: str
-    plan: Optional[Dict[str, Any]] = None
+    plan: dict[str, Any] | None = None
     approval_status: str = "pending"
-    execution_result: Optional[Dict[str, Any]] = None
-    error: Optional[str] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    execution_result: dict[str, Any] | None = None
+    error: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class OrchestratorGraph:
@@ -162,7 +162,7 @@ class OrchestratorGraph:
         logger.info(f"Execution completed for {run_id}")
         return state
 
-    def get_status(self, run_id: str) -> Dict[str, Any]:
+    def get_status(self, run_id: str) -> dict[str, Any]:
         """
         Get current status of a run.
 

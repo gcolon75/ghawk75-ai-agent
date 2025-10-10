@@ -5,7 +5,8 @@ Provides high-level abstractions for GitHub operations.
 """
 
 import logging
-from typing import Any, Dict, Optional
+from typing import Any
+
 from github import Github, GithubException
 
 logger = logging.getLogger(__name__)
@@ -36,7 +37,7 @@ class GitHubService:
         body: str,
         head_branch: str,
         base_branch: str = "main",
-    ) -> Optional[Dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """
         Create a new pull request.
 
@@ -103,7 +104,7 @@ class GitHubService:
 
     def get_pull_request(
         self, repo_name: str, pr_number: int
-    ) -> Optional[Dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """
         Get pull request information.
 
@@ -199,7 +200,7 @@ class GitHubService:
             logger.error(f"Failed to create branch: {str(e)}")
             return False
 
-    def get_repository_info(self, repo_name: str) -> Optional[Dict[str, Any]]:
+    def get_repository_info(self, repo_name: str) -> dict[str, Any] | None:
         """
         Get repository information.
 

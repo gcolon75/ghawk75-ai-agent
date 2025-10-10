@@ -7,7 +7,8 @@ Provides persistence layer for orchestration runs using DynamoDB.
 import logging
 import time
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 import boto3
 from botocore.exceptions import ClientError
 
@@ -46,7 +47,7 @@ class RunStore:
         self,
         description: str,
         status: str = "planning",
-        metadata: Optional[Dict[str, Any]] = None,
+        metadata: dict[str, Any] | None = None,
     ) -> str:
         """
         Create a new orchestration run.
@@ -80,7 +81,7 @@ class RunStore:
 
         return run_id
 
-    def get_run(self, run_id: str) -> Optional[Dict[str, Any]]:
+    def get_run(self, run_id: str) -> dict[str, Any] | None:
         """
         Retrieve a run by ID.
 
@@ -104,8 +105,8 @@ class RunStore:
     def update_run(
         self,
         run_id: str,
-        status: Optional[str] = None,
-        metadata: Optional[Dict[str, Any]] = None,
+        status: str | None = None,
+        metadata: dict[str, Any] | None = None,
         **kwargs,
     ) -> bool:
         """
@@ -163,7 +164,7 @@ class RunStore:
             logger.error(f"Failed to update run {run_id}: {str(e)}")
             return False
 
-    def list_active_runs(self) -> List[Dict[str, Any]]:
+    def list_active_runs(self) -> list[dict[str, Any]]:
         """
         List all active (non-completed) runs.
 
@@ -234,7 +235,7 @@ class RunStore:
 
         return self.update_run(run_id, workflow_state=state_dict)
 
-    def load_workflow_state(self, run_id: str) -> Optional[Any]:
+    def load_workflow_state(self, run_id: str) -> Any | None:
         """
         Load workflow state for a run.
 

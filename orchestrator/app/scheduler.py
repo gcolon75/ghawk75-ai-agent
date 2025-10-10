@@ -5,17 +5,18 @@ Runs periodic tasks such as status checks, cleanup, and monitoring.
 """
 
 import json
-import os
 import logging
+import os
 from datetime import datetime, timedelta
-from typing import Any, Dict
+from typing import Any
 
-from services.run_store import RunStore
-from services.discord import DiscordService
 from orchestrator.graph import OrchestratorGraph
+from services.discord import DiscordService
+from services.run_store import RunStore
 
 logger = logging.getLogger()
-logger.setLevel(logging.INFO)
+log_level = os.environ.get("LOG_LEVEL", "INFO")
+logger.setLevel(getattr(logging, log_level, logging.INFO))
 
 # Initialize services
 run_store = RunStore(os.environ.get("RUN_STORE_TABLE", "project-valine-runs"))
@@ -23,7 +24,7 @@ discord_service = DiscordService(os.environ.get("DISCORD_BOT_TOKEN", ""))
 orchestrator = OrchestratorGraph(run_store)
 
 
-def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
+def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     """
     AWS Lambda handler for scheduled tasks.
 

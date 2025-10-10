@@ -5,7 +5,7 @@ Provides high-level abstractions for Discord operations.
 """
 
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ class DiscordService:
         logger.info("Initialized DiscordService")
 
     async def send_message(
-        self, channel_id: int, content: str, embed: Optional[Dict[str, Any]] = None
+        self, channel_id: int, content: str, embed: dict[str, Any] | None = None
     ) -> bool:
         """
         Send a message to a Discord channel.
@@ -62,8 +62,8 @@ class DiscordService:
         title: str,
         description: str,
         color: int = 0x00FF00,
-        fields: Optional[List[Dict[str, str]]] = None,
-    ) -> Dict[str, Any]:
+        fields: list[dict[str, str]] | None = None,
+    ) -> dict[str, Any]:
         """
         Create a Discord embed.
 
@@ -90,8 +90,8 @@ class DiscordService:
         run_id: str,
         status: str,
         description: str,
-        additional_info: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        additional_info: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """
         Create an embed for run status updates.
 
@@ -145,7 +145,7 @@ class DiscordService:
         run_id: str,
         status: str,
         description: str,
-        additional_info: Optional[Dict[str, Any]] = None,
+        additional_info: dict[str, Any] | None = None,
     ) -> bool:
         """
         Send a status update embed to Discord.
@@ -170,7 +170,7 @@ class DiscordService:
         return await self.send_message(channel_id=channel_id, content="", embed=embed)
 
     async def send_error_message(
-        self, channel_id: int, error_message: str, run_id: Optional[str] = None
+        self, channel_id: int, error_message: str, run_id: str | None = None
     ) -> bool:
         """
         Send an error message to Discord.
@@ -201,8 +201,8 @@ class DiscordService:
         self,
         content: str,
         ephemeral: bool = False,
-        embed: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        embed: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """
         Format a Discord interaction response.
 

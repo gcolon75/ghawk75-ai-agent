@@ -143,9 +143,104 @@ orchestrator/
 - Discord interactions use follow-up messages for long operations
 - GitHub API uses PyGithub for simplified interactions
 
+## Testing
+
+Run the test suite:
+
+```bash
+make test
+# Or directly:
+pytest tests/ -v --cov=app
+```
+
+Tests cover:
+- Service layer (GitHub, Discord, RunStore)
+- Handler functions (Discord commands, GitHub webhooks)
+- Orchestrator graph workflow nodes
+- Error handling and edge cases
+
+## Observability
+
+### Logging
+
+All Lambda functions use structured logging with:
+- Log level control via `LOG_LEVEL` environment variable
+- Correlation IDs for request tracing
+- Contextual information (run_id, event type, etc.)
+
+### Monitoring Logs
+
+```bash
+# Tail CloudWatch logs
+aws logs tail /aws/lambda/project-valine-orchestrator --follow
+
+# Search for errors
+aws logs filter-pattern "/aws/lambda/project-valine-orchestrator" "ERROR" --start-time -1h
+```
+
+### Metrics to Monitor
+
+- Lambda invocation count and errors
+- DynamoDB read/write capacity
+- API Gateway 4xx/5xx errors
+- Lambda duration and throttles
+
+## Security
+
+### Webhook Signature Verification
+
+- **Discord**: Ed25519 signature verification using `DISCORD_PUBLIC_KEY`
+- **GitHub**: HMAC-SHA256 verification using `GITHUB_WEBHOOK_SECRET`
+
+### Secrets Management
+
+- Never commit secrets to the repository
+- Use AWS Systems Manager Parameter Store or Secrets Manager for production
+- Use `samconfig.toml` (gitignored) for local development
+- All sensitive parameters have `NoEcho: true` in SAM template
+
+### IAM Policies
+
+Lambda functions use least-privilege policies:
+- DynamoDB: Only CRUD operations on the runs table
+- No public network access (VPC-isolated if needed)
+
 ## Troubleshooting
 
-- Check CloudWatch logs for Lambda execution details
-- Verify IAM permissions for DynamoDB access
-- Ensure webhook secrets are configured correctly
-- Test handlers locally with `sam local invoke`
+### Lambda Errors
+
+Check CloudWatch logs:
+```bash
+aws logs tail /aws/lambda/DiscordHandlerFunction --follow
+```
+
+### DynamoDB Access Issues
+
+Verify IAM permissions:
+```bash
+aws iam get-role-policy --role-name <lambda-role> --policy-name <policy-name>
+```
+
+### Discord/GitHub Webhook Issues
+
+- **Discord**: Verify public key in Discord Developer Portal
+- **GitHub**: Verify webhook secret matches configuration
+- Test signature verification locally with mock events
+
+### Local Testing
+
+```bash
+# Test with SAM local
+sam local start-api
+curl -X POST http://localhost:3000/discord -d @events/discord-plan.json
+
+# Invoke specific function
+sam local invoke DiscordHandlerFunction -e events/discord-plan.json
+```
+
+## Performance Optimization
+
+- Lambda memory: 512 MB (adjust based on actual usage)
+- Timeout: 300 seconds (for long-running orchestrations)
+- DynamoDB: Pay-per-request billing mode (scales automatically)
+- Cold start: ~2-3 seconds (consider provisioned concurrency for prod)

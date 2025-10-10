@@ -10,18 +10,47 @@ Globals:
     Environment:
       Variables:
         DISCORD_BOT_TOKEN: !Ref DiscordBotToken
+        DISCORD_PUBLIC_KEY: !Ref DiscordPublicKey
         GITHUB_TOKEN: !Ref GitHubToken
+        GITHUB_WEBHOOK_SECRET: !Ref GitHubWebhookSecret
         RUN_STORE_TABLE: !Ref RunStoreTable
+        LOG_LEVEL: !Ref LogLevel
+        STAGE: !Ref Stage
 
 Parameters:
   DiscordBotToken:
     Type: String
     Description: Discord bot token for authentication
     NoEcho: true
+  DiscordPublicKey:
+    Type: String
+    Description: Discord application public key for signature verification
+    NoEcho: true
   GitHubToken:
     Type: String
     Description: GitHub personal access token
     NoEcho: true
+  GitHubWebhookSecret:
+    Type: String
+    Description: GitHub webhook secret for signature verification
+    NoEcho: true
+  LogLevel:
+    Type: String
+    Description: Logging level (DEBUG, INFO, WARNING, ERROR)
+    Default: INFO
+    AllowedValues:
+      - DEBUG
+      - INFO
+      - WARNING
+      - ERROR
+  Stage:
+    Type: String
+    Description: Deployment stage (dev, staging, prod)
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
 
 Resources:
   # DynamoDB table for storing orchestration runs

@@ -1,0 +1,54 @@
+# Example SAM configuration file
+# Copy this to samconfig.toml and fill in your values
+# DO NOT commit samconfig.toml - it contains secrets
+
+version = 0.1
+
+[default]
+[default.global.parameters]
+stack_name = "project-valine-orchestrator-dev"
+region = "us-east-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+image_repositories = []
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.validate.parameters]
+lint = true
+
+[default.deploy.parameters]
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = [
+    "DiscordBotToken=YOUR_DISCORD_BOT_TOKEN_HERE",
+    "DiscordPublicKey=YOUR_DISCORD_PUBLIC_KEY_HERE",
+    "GitHubToken=YOUR_GITHUB_TOKEN_HERE",
+    "GitHubWebhookSecret=YOUR_GITHUB_WEBHOOK_SECRET_HERE",
+    "LogLevel=INFO",
+    "Stage=dev"
+]
+
+# Production environment configuration
+[prod]
+[prod.global.parameters]
+stack_name = "project-valine-orchestrator-prod"
+region = "us-east-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+
+[prod.build.parameters]
+cached = true
+parallel = true
+
+[prod.deploy.parameters]
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = [
+    "DiscordBotToken=YOUR_DISCORD_BOT_TOKEN_HERE",
+    "DiscordPublicKey=YOUR_DISCORD_PUBLIC_KEY_HERE",
+    "GitHubToken=YOUR_GITHUB_TOKEN_HERE",
+    "GitHubWebhookSecret=YOUR_GITHUB_WEBHOOK_SECRET_HERE",
+    "LogLevel=WARNING",
+    "Stage=prod"
+]

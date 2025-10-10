@@ -47,7 +47,7 @@ jobs:
         cd orchestrator && pytest tests/ -v --cov=app --cov-report=term-missing --cov-report=xml
     
     - name: Upload coverage reports
-      uses: codecov/codecov-action@v4
+      uses: codecov/codecov-action@v5
       with:
         file: ./orchestrator/coverage.xml
         flags: unittests

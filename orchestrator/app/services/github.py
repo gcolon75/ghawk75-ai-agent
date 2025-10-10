@@ -102,9 +102,7 @@ class GitHubService:
             logger.error(f"Failed to add comment: {str(e)}")
             return False
 
-    def get_pull_request(
-        self, repo_name: str, pr_number: int
-    ) -> dict[str, Any] | None:
+    def get_pull_request(self, repo_name: str, pr_number: int) -> dict[str, Any] | None:
         """
         Get pull request information.
 

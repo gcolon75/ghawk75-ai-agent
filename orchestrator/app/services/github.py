@@ -19,16 +19,18 @@ class GitHubService:
     Handles PR creation, status updates, comments, and other GitHub operations.
     """
 
-    def __init__(self, token: str):
+    def __init__(self, token: str, timeout: int = 30):
         """
         Initialize GitHub service.
 
         Args:
             token: GitHub personal access token
+            timeout: Request timeout in seconds (default: 30)
         """
         self.token = token
-        self.client = Github(token) if token else None
-        logger.info("Initialized GitHubService")
+        self.timeout = timeout
+        self.client = Github(token, timeout=timeout) if token else None
+        logger.info(f"Initialized GitHubService with timeout={timeout}s")
 
     def create_pull_request(
         self,

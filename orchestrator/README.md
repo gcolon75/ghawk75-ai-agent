@@ -64,7 +64,7 @@ orchestrator/
    ```bash
    export DISCORD_BOT_TOKEN=your_token
    export GITHUB_TOKEN=your_token
-   export RUN_STORE_TABLE=project-valine-runs
+   export RUN_TABLE_NAME=valine-orchestrator-runs-dev
    ```
 
 3. Test locally with SAM:
@@ -99,7 +99,7 @@ orchestrator/
 ### Configure GitHub Webhooks
 
 1. In your GitHub repository settings, add webhook:
-   - Payload URL: Use GitHubWebhookUrl from deployment output
+   - Payload URL: Use GitHubWebhookUrl from deployment output (ends with `/github/webhook`)
    - Content type: `application/json`
    - Events: Pull requests, Issues, Issue comments
 

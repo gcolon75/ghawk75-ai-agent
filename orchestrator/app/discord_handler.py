@@ -19,7 +19,7 @@ logger.setLevel(getattr(logging, log_level, logging.INFO))
 
 # Initialize services
 discord_service = DiscordService(os.environ.get("DISCORD_BOT_TOKEN", ""))
-run_store = RunStore(os.environ.get("RUN_STORE_TABLE", "project-valine-runs"))
+run_store = RunStore(os.environ.get("RUN_TABLE_NAME", ""))
 orchestrator = OrchestratorGraph(run_store)
 
 DISCORD_PUBLIC_KEY = os.environ.get("DISCORD_PUBLIC_KEY", "")

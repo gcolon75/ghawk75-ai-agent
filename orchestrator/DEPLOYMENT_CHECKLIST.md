@@ -208,8 +208,8 @@ aws logs filter-pattern "/aws/lambda/DiscordHandlerFunction" "ERROR"
 ### DynamoDB Access Issues
 
 ```bash
-# Check table status
-aws dynamodb describe-table --table-name project-valine-runs
+# Check table status (replace {stage} with dev/staging/prod)
+aws dynamodb describe-table --table-name valine-orchestrator-runs-{stage}
 
 # Verify IAM permissions
 aws iam get-role-policy --role-name <lambda-role> --policy-name <policy>

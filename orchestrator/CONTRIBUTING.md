@@ -181,7 +181,7 @@ Required environment variables for local development:
 - `DISCORD_PUBLIC_KEY`: Discord public key for signature verification
 - `GITHUB_TOKEN`: GitHub personal access token
 - `GITHUB_WEBHOOK_SECRET`: GitHub webhook secret
-- `RUN_STORE_TABLE`: DynamoDB table name
+- `RUN_TABLE_NAME`: DynamoDB table name
 - `LOG_LEVEL`: Logging level (DEBUG, INFO, WARNING, ERROR)
 - `STAGE`: Deployment stage (dev, staging, prod)
 

@@ -95,8 +95,10 @@ from moto import mock_aws
 @mock_aws
 def test_with_dynamodb(aws_credentials):
     """Test with mocked DynamoDB."""
-    store = RunStore("test-runs")
-    # Test implementation
+    # Mock environment variable
+    with patch.dict(os.environ, {"RUN_TABLE_NAME": "test-runs"}):
+        store = RunStore("test-runs")
+        # Test implementation
 ```
 
 #### GitHub API

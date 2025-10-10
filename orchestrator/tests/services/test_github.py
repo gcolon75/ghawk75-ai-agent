@@ -25,7 +25,18 @@ def test_github_service_init_with_token():
     with patch("services.github.Github") as mock_github:
         service = GitHubService("test_token")
         assert service.token == "test_token"
-        mock_github.assert_called_once_with("test_token")
+        assert service.timeout == 10
+        mock_github.assert_called_once_with("test_token", timeout=10)
+
+
+@pytest.mark.unit
+def test_github_service_init_with_custom_timeout():
+    """Test GitHubService initialization with custom timeout."""
+    with patch("services.github.Github") as mock_github:
+        service = GitHubService("test_token", timeout=30)
+        assert service.token == "test_token"
+        assert service.timeout == 30
+        mock_github.assert_called_once_with("test_token", timeout=30)
 
 
 @pytest.mark.unit

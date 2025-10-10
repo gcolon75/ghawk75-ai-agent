@@ -19,7 +19,11 @@ log_level = os.environ.get("LOG_LEVEL", "INFO")
 logger.setLevel(getattr(logging, log_level, logging.INFO))
 
 # Initialize services
-run_store = RunStore(os.environ.get("RUN_STORE_TABLE", "project-valine-runs"))
+# TODO: Remove RUN_STORE_TABLE fallback after migration
+run_store = RunStore(
+    os.environ.get("RUN_TABLE_NAME")
+    or os.environ.get("RUN_STORE_TABLE", "project-valine-runs")
+)
 discord_service = DiscordService(os.environ.get("DISCORD_BOT_TOKEN", ""))
 orchestrator = OrchestratorGraph(run_store)
 

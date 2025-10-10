@@ -21,7 +21,11 @@ logger.setLevel(getattr(logging, log_level, logging.INFO))
 
 # Initialize services
 github_service = GitHubService(os.environ.get("GITHUB_TOKEN", ""))
-run_store = RunStore(os.environ.get("RUN_STORE_TABLE", "project-valine-runs"))
+# TODO: Remove RUN_STORE_TABLE fallback after migration
+run_store = RunStore(
+    os.environ.get("RUN_TABLE_NAME")
+    or os.environ.get("RUN_STORE_TABLE", "project-valine-runs")
+)
 orchestrator = OrchestratorGraph(run_store)
 
 WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "")
